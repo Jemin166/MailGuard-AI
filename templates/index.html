@@ -1,0 +1,630 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>MailGuard AI | Dashboard</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: #172554;
+            color: white;
+            padding: 22px 7%;
+        }
+
+        header h1 {
+            margin: 0;
+        }
+
+        header p {
+            color: #cbd5e1;
+            margin-bottom: 0;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+        }
+
+        .card h3 {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .number {
+            font-size: 30px;
+            font-weight: bold;
+        }
+
+        .spam-number {
+            color: #dc2626;
+        }
+
+        .safe-number {
+            color: #16a34a;
+        }
+
+        .analyzer {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+        }
+
+        textarea {
+            width: 100%;
+            height: 190px;
+            padding: 15px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 15px;
+            resize: vertical;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 18px;
+            padding: 15px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .result {
+            margin-top: 22px;
+            padding: 22px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .spam {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .safe {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        /* Confusion Matrix */
+
+        .confusion-card {
+            margin-top: 30px;
+            padding: 30px;
+        }
+
+        .confusion-card h2 {
+            color: #1e293b;
+            margin-bottom: 10px;
+        }
+
+        .description {
+            color: #64748b;
+            margin-bottom: 25px;
+        }
+
+        .confusion-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: center;
+        }
+
+        .confusion-table th,
+        .confusion-table td {
+            padding: 20px;
+            border: 1px solid #e2e8f0;
+            font-size: 18px;
+        }
+
+        .confusion-table th {
+            background: #f1f5f9;
+            color: #334155;
+        }
+
+        .confusion-table td {
+            font-weight: bold;
+            font-size: 24px;
+        }
+
+        .confusion-table .correct {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .confusion-table .incorrect {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        /* Professional Email History */
+
+        .history-card {
+            background: white;
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+        }
+
+        .history-card h2 {
+            margin-bottom: 20px;
+            color: #1e293b;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .history-table th {
+            background: #f1f5f9;
+            color: #334155;
+            padding: 15px;
+            text-align: left;
+        }
+
+        .history-table td {
+            padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .history-table tr:hover {
+            background: #f8fafc;
+        }
+
+        .spam-badge {
+            background: #fee2e2;
+            color: #dc2626;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .safe-badge {
+            background: #dcfce7;
+            color: #15803d;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .email-details {
+            max-width: 350px;
+            overflow-wrap: anywhere;
+        }
+
+        .email-details summary {
+            color: #2563eb;
+            cursor: pointer;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .email-full {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            background: #f8fafc;
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 8px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #64748b;
+        }
+
+        @media (max-width: 650px) {
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .history-card {
+                margin: 20px;
+                padding: 15px;
+            }
+
+            .confusion-table th,
+            .confusion-table td {
+                padding: 10px;
+                font-size: 15px;
+            }
+        }
+
+    </style>
+
+</head>
+<body>
+
+<header>
+    <h1>🛡️ MailGuard AI</h1>
+    <p>Intelligent Email Spam Detection Dashboard</p>
+</header>
+
+<div class="container">
+
+    <!-- Statistics -->
+
+    <div class="stats">
+
+        <div class="card">
+            <h3>Total Emails Analyzed</h3>
+            <div class="number">{{ stats.total }}</div>
+        </div>
+
+        <div class="card">
+            <h3>Spam Detected</h3>
+            <div class="number spam-number">
+                {{ stats.spam }}
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Legitimate Emails</h3>
+            <div class="number safe-number">
+                {{ stats.not_spam }}
+            </div>
+        </div>
+
+    </div>
+
+<!-- Analytics Dashboard -->
+
+<div class="stats">
+
+    <div class="card">
+        <h3>Spam Percentage</h3>
+        <div class="number spam-number">
+            {{ "%.1f"|format(stats.spam / stats.total * 100 if stats.total > 0 else 0) }}%
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Legitimate Percentage</h3>
+        <div class="number safe-number">
+            {{ "%.1f"|format(stats.not_spam / stats.total * 100 if stats.total > 0 else 0) }}%
+        </div>
+    </div>
+
+</div>
+
+<!-- Model Performance Section -->
+
+<div class="stats">
+
+    <div class="card">
+        <h3>Model Accuracy</h3>
+        <div class="number">
+            {{ metrics.get('accuracy', 0) }}%
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Spam Precision</h3>
+        <div class="number">
+            {{ metrics.get('precision', 0) }}%
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Spam Recall</h3>
+        <div class="number">
+            {{ metrics.get('recall', 0) }}%
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Spam F1-Score</h3>
+        <div class="number">
+            {{ metrics.get('f1_score', 0) }}%
+        </div>
+    </div>
+
+</div>
+
+<!-- Confusion Matrix Section -->
+
+<div class="card confusion-card">
+
+    <h2>Confusion Matrix</h2>
+
+    <p class="description">
+        Model prediction performance on test emails
+    </p>
+
+    <table class="confusion-table">
+
+        <thead>
+            <tr>
+                <th>Actual / Predicted</th>
+                <th>Not Spam</th>
+                <th>Spam</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            <tr>
+                <th>Not Spam</th>
+                <td class="correct">
+                    {{ metrics.get('confusion_matrix', [[0,0],[0,0]])[0][0] }}
+                </td>
+                <td class="incorrect">
+                    {{ metrics.get('confusion_matrix', [[0,0],[0,0]])[0][1] }}
+                </td>
+            </tr>
+
+            <tr>
+                <th>Spam</th>
+                <td class="incorrect">
+                    {{ metrics.get('confusion_matrix', [[0,0],[0,0]])[1][0] }}
+                </td>
+                <td class="correct">
+                    {{ metrics.get('confusion_matrix', [[0,0],[0,0]])[1][1] }}
+                </td>
+            </tr>
+        </tbody>
+
+    </table>
+
+</div>
+
+<div class="stats">
+
+    <div class="card">
+        <h2>Email Distribution</h2>
+        <canvas id="emailChart"></canvas>
+    </div>
+
+    <div class="card">
+        <h2>Classification Comparison</h2>
+        <canvas id="barChart"></canvas>
+    </div>
+
+</div>
+
+    <!-- Email Analyzer -->
+
+    <div class="analyzer">
+
+        <h2>Analyze an Email</h2>
+
+        <p>Paste your email content below to check whether it is spam.</p>
+
+        <form method="POST">
+
+            <textarea
+                name="email"
+                placeholder="Paste email content here..."
+                required
+            >{{ email_text }}</textarea>
+
+            <button type="submit">
+                Analyze Email
+            </button>
+
+        </form>
+        {% if error %}
+    <p style="color: red;">{{ error }}</p>
+{% endif %}
+
+        {% if prediction %}
+
+        <div class="result
+            {% if prediction == 'SPAM' %}
+                spam
+            {% else %}
+                safe
+            {% endif %}
+        ">
+
+            <h2>{{ prediction }}</h2>
+
+            <h3>Model Confidence: {{ confidence }}%</h3>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+<!-- Professional Email History -->
+
+<div class="history-card">
+
+    <h2>📩 Email Analysis History</h2>
+
+    <p class="description">
+        View previously analyzed emails and their classification results.
+    </p>
+
+    {% if history %}
+
+    <div style="overflow-x: auto;">
+
+        <table class="history-table">
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Email Content</th>
+                    <th>Prediction</th>
+                    <th>Confidence</th>
+                    <th>Date & Time</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for item in history %}
+
+                <tr>
+
+                    <td>{{ item.id }}</td>
+
+                    <td>
+                        <div class="email-details">
+
+                            {{ item.email_text[:60] }}{% if item.email_text|length > 60 %}...{% endif %}
+
+                            <details>
+                                <summary>View full email</summary>
+
+                                <div class="email-full">
+                                    {{ item.email_text }}
+                                </div>
+                            </details>
+
+                        </div>
+                    </td>
+
+                    <td>
+                        {% if item.prediction == "SPAM" %}
+                            <span class="spam-badge">SPAM</span>
+                        {% else %}
+                            <span class="safe-badge">NOT SPAM</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <strong>{{ "%.2f"|format(item.confidence) }}%</strong>
+                    </td>
+
+                    <td>
+                        {{ item.created_at }}
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% else %}
+
+        <p>No emails analyzed yet.</p>
+
+    {% endif %}
+
+</div>
+
+<footer>
+    MailGuard AI | Built with Python, Flask and Machine Learning
+</footer>
+
+<script>
+
+    // Get statistics from Flask
+    const spamCount = {{ stats.spam | tojson }};
+    const safeCount = {{ stats.not_spam | tojson }};
+
+    // Doughnut Chart
+    new Chart(document.getElementById("emailChart"), {
+
+        type: "doughnut",
+
+        data: {
+            labels: ["Spam", "Not Spam"],
+
+            datasets: [{
+                data: [spamCount, safeCount],
+                backgroundColor: ["#dc2626", "#16a34a"],
+                borderWidth: 0
+            }]
+        },
+
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: "bottom"
+                }
+            }
+        }
+
+    });
+
+
+    // Bar Chart
+    new Chart(document.getElementById("barChart"), {
+
+        type: "bar",
+
+        data: {
+            labels: ["Spam", "Not Spam"],
+
+            datasets: [{
+                label: "Number of Emails",
+                data: [spamCount, safeCount],
+                backgroundColor: ["#dc2626", "#16a34a"],
+                borderRadius: 8
+            }]
+        },
+
+        options: {
+            responsive: true,
+
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0
+                    }
+                }
+            }
+        }
+
+    });
+
+</script>
+</body>
+
+
+</html>
